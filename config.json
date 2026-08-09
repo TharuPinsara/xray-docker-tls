@@ -15,13 +15,13 @@
         "clients": [
           {
             "id": "$UUID",
-            "email": "TharuPinsara"
+            "email": "iamtrazy"
           }
         ],
         "decryption": "none",
         "fallbacks": [
-          { "path": "/TharuPinsara", "dest": 10000, "xver": 1 },
-          { "dest": 8080 }
+          { "path": "/iamtrazy", "dest": 10000, "xver": 1 },
+          { "dest": 8080, "xver": 1 }
         ]
       },
       "streamSettings": {
@@ -49,7 +49,7 @@
         "clients": [
           {
             "id": "$UUID",
-            "email": "TharuPinsara"
+            "email": "iamtrazy"
           }
         ],
         "decryption": "none"
@@ -57,7 +57,7 @@
       "streamSettings": {
         "network": "ws",
         "wsSettings": {
-          "path": "/TharuPinsara",
+          "path": "/iamtrazy",
           "acceptProxyProtocol": true
         }
       }

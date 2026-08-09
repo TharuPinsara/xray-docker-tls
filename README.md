@@ -1,19 +1,12 @@
 # Instructions
 
-Xray directly terminates TLS on port 443 (no reverse proxy in front). A
-built-in fallback routes real VLESS-WS traffic internally, and sends any
-other request to a decoy webpage, so the server still looks like an
-ordinary website to anyone probing it.
-
 ## prerequisites - docker.io and docker-buildx
 
 ```bash
 sudo apt-get update && sudo apt-get install -y docker.io docker-buildx
 sudo usermod -aG docker $USER
 ```
-Point the domain to the server's IP *before* starting the container —
-certificate issuance happens automatically on first start and needs
-DNS to already resolve correctly.
+point the domain to server ip before starting the container. Ports 80 and 443 must both be reachable from the internet — 80 is used briefly on first start (and on renewal) for Let's Encrypt's HTTP-01 challenge, 443 is where xray actually serves VLESS+WS+TLS.
 
 ## clone this repository to a vps
 
@@ -33,7 +26,6 @@ nano xray-docker-tls/.env
 cd xray-docker-tls
 docker buildx build -t caddy_xray . --load
 ```
-`--load` is required so the built image is actually usable by `docker run`.
 
 ## run the docker image with host port 80 and 443
 
@@ -41,23 +33,34 @@ docker buildx build -t caddy_xray . --load
 docker run --name caddy_xray -p 80:80 -p 443:443 --restart unless-stopped -d caddy_xray:latest
 ```
 
-Port 80 must stay published even after the initial certificate is
-issued — it's used again automatically whenever the certificate comes
-up for renewal.
-
-## check the logs on first boot
+On first start the container automatically issues a real Let's Encrypt certificate for your domain via acme.sh, then starts xray directly on port 443 — no Caddy involved. Watch it come up with:
 
 ```bash
 docker logs -f caddy_xray
 ```
-You should see acme.sh issue a certificate for your domain, then xray
-start up. If issuance fails, it's almost always DNS not pointing at
-this server yet, or port 80 blocked by a firewall.
+
+Certificates are re-checked daily and renewed automatically within 30 days of expiry; xray picks up renewed certs without a restart.
+
+## how requests are routed
+
+xray terminates TLS itself on `:443` and inspects the path:
+- requests to `/iamtrazy` are real VLESS traffic, routed internally to the actual proxy listener
+- everything else falls back to a small decoy webpage (`index.html`, served on an internal port), so a probe hitting your domain over HTTPS just sees an ordinary website
 
 ## sample vless
 
 ```
-vless://$UUID@$DOMAIN:443/?type=ws&encryption=none&host=$DOMAIN&path=%2FTharuPinsara&security=tls&sni=$DOMAIN&fp=chrome&packetEncoding=xudp#CDN
+vless://$UUID@$DOMAIN:443/?type=ws&encryption=none&host=$DOMAIN&path=%2Fiamtrazy&security=tls&sni=$DOMAIN&fp=chrome&packetEncoding=xudp#CDN
 ```
 
-Replace `$DOMAIN` and `$UUID` with your real domain and UUID.
+replace $DOMAIN and $UUID with your Domain and UUID.
+
+`allowInsecure` should stay **off** — a valid Let's Encrypt cert is issued automatically, so there's nothing to bypass. Only enable it if you're deliberately testing against a self-signed cert or a mismatched SNI, understanding it removes protection against MITM attacks.
+
+## rebuilding after changing .env
+
+The container reads `.env` at **startup**, not at build time, so changing `DOMAIN` or `UUID` only requires a restart, not a rebuild:
+
+```bash
+docker restart caddy_xray
+```
