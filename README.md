@@ -18,7 +18,7 @@ DNS to already resolve correctly.
 ## clone this repository to a vps
 
 ```bash
-git clone https://github.com/iamtrazy/xray-docker-tls.git
+git clone https://github.com/TharuPinsara/xray-docker-tls.git
 ```
 
 ## edit and change the $DOMAIN and $UUID in the .env file
