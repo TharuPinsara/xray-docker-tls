@@ -1,7 +1,7 @@
 FROM alpine:3.20
 LABEL maintainer="TharuPinsara <TharuPinsara@proton.me>"
 
-RUN apk add --no-cache bash curl socat openssl ca-certificates tzdata
+RUN apk add --no-cache bash curl socat openssl ca-certificates tzdata busybox-extras
 
 WORKDIR /root
 COPY xray.sh /root/xray.sh

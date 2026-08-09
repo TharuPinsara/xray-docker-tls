@@ -21,7 +21,7 @@
         "decryption": "none",
         "fallbacks": [
           { "path": "/TharuPinsara", "dest": 10000, "xver": 1 },
-          { "dest": 8080, "xver": 1 }
+          { "dest": 8080 }
         ]
       },
       "streamSettings": {
